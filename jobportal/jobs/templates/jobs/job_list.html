@@ -1,0 +1,27 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}Explore Jobs | JobPortal{% endblock %}
+
+{% block content %}
+    <h2>Available Positions</h2>
+    
+    {% if user.is_authenticated and user.role == 'employer' %}
+        <p><a href="{% url 'job_create' %}">Post a Job</a></p>
+    {% endif %}
+
+    {% if all_jobs %}
+        <ul>
+            {% for job in all_jobs %}
+                <li>
+                    <strong>{{ job.title }}</strong> at {{ job.Compony_Name }}<br>
+                    Location: {{ job.location }} | Salary: ${{ job.salary }}<br>
+                    Posted: {{ job.date_post }}<br>
+                    <a href="{% url 'job_detail' job.pk %}">View Details</a>
+                </li>
+                <br>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No jobs posted yet.</p>
+    {% endif %}
+{% endblock %}

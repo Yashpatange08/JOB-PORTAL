@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore Jobs | JobPortal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        text-align: center;
+        padding: 4rem 1rem;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(168, 85, 247, 0.05) 100%);
+        border-radius: 24px;
+        border: 1px solid var(--border-color);
+        margin-bottom: 3rem;
+        backdrop-filter: blur(8px);
+    }
+
+    .hero-title {
+        font-size: 2.8rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+        background: linear-gradient(to right, #f8fafc, #94a3b8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .jobs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .job-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 1.8rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .job-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(to right, var(--accent-color), #a855f7);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .job-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--card-hover-border);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .job-card:hover::before {
+        opacity: 1;
+    }
+
+    .job-header {
+        margin-bottom: 1.2rem;
+    }
+
+    .job-company {
+        color: var(--accent-color);
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+    }
+
+    .job-title {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        line-height: 1.3;
+    }
+
+    .job-meta-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+    }
+
+    .job-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .job-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto;
+        padding-top: 1.2rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .job-salary {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .job-salary span {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        font-weight: 400;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 5rem 1rem;
+        color: var(--text-secondary);
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1.5rem;
+        color: var(--accent-color);
+        opacity: 0.5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div class="hero-section">
+        <h1 class="hero-title">Discover Your Next Career Step</h1>
+        <p class="hero-subtitle">Find jobs from top employers, manage your applications, and build your future career starting today.</p>
+    </div>
+
+    <div class="page-header">
+        <div>
+            <h2 class="page-title">Available Positions</h2>
+            <p class="page-subtitle">Showing all listed opportunities</p>
+        </div>
+        {% if user.is_authenticated and user.role == 'employer' %}
+            <a href="{% url 'job_create' %}" class="btn"><i class="fa-solid fa-plus"></i> Post a Job</a>
+        {% endif %}
+    </div>
+
+    {% if all_jobs %}
+        <div class="jobs-grid">
+            {% for job in all_jobs %}
+                <div class="job-card">
+                    <div class="job-header">
+                        <div class="job-company">{{ job.Compony_Name }}</div>
+                        <h3 class="job-title">{{ job.title }}</h3>
+                        <div class="job-meta-list">
+                            <div class="job-meta-item">
+                                <i class="fa-solid fa-location-dot"></i> {{ job.location }}
+                            </div>
+                            <div class="job-meta-item">
+                                <i class="fa-solid fa-calendar"></i> {{ job.date_post|date:"M d, Y" }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="job-footer">
+                        <div class="job-salary">
+                            ${{ job.salary|floatformat:2 }} <span>/ year</span>
+                        </div>
+                        <a href="{% url 'job_detail' job.pk %}" class="btn btn-secondary btn-sm">Details <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-folder-open"></i>
+            <h3>No jobs posted yet</h3>
+            <p>Check back later or search for other opportunities.</p>
+        </div>
+    {% endif %}
+{% endblock %}

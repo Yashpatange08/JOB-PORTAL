@@ -1,0 +1,19 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}
+    {% if object %}Edit Job: {{ object.title }}{% else %}Post a New Job{% endif %} | JobPortal
+{% endblock %}
+
+{% block content %}
+    <h2>{% if object %}Edit Job Posting{% else %}Post a New Job{% endif %}</h2>
+
+    <form method="POST" novalidate>
+        {% csrf_token %}
+        <table>
+            {{ form.as_table }}
+        </table>
+        <br>
+        <button type="submit">Save Posting</button>
+        <a href="{% if object %}{% url 'job_detail' object.pk %}{% else %}{% url 'job_list' %}{% endif %}">Cancel</a>
+    </form>
+{% endblock %}

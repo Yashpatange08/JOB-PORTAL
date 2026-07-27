@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ job.title }} | JobPortal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        backdrop-filter: blur(8px);
+        border-radius: 20px;
+        padding: 3rem;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .detail-header {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding-bottom: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .detail-company {
+        color: var(--accent-color);
+        font-size: 1.1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+    }
+
+    .detail-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+    }
+
+    .detail-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+    }
+
+    .detail-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .detail-body {
+        margin-bottom: 2.5rem;
+    }
+
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: var(--text-primary);
+    }
+
+    .job-description {
+        color: var(--text-secondary);
+        line-height: 1.7;
+        font-size: 1.05rem;
+        white-space: pre-line;
+    }
+
+    .detail-sidebar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        background: rgba(15, 23, 42, 0.4);
+        padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        margin-bottom: 2.5rem;
+    }
+
+    .sidebar-item-label {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.25rem;
+    }
+
+    .sidebar-item-value {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .actions-panel {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        align-items: center;
+    }
+
+    .applied-badge {
+        background-color: rgba(16, 185, 129, 0.15);
+        color: var(--success-color);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        padding: 0.75rem 1.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1rem;
+    }
+
+    .back-btn {
+        margin-bottom: 1.5rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-secondary);
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .back-btn:hover {
+        color: var(--text-primary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <a href="{% url 'job_list' %}" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Back to Jobs</a>
+
+    <div class="detail-card">
+        <div class="detail-header">
+            <div class="detail-company">{{ job.Compony_Name }}</div>
+            <h1 class="detail-title">{{ job.title }}</h1>
+            <div class="detail-meta">
+                <div class="detail-meta-item">
+                    <i class="fa-solid fa-location-dot"></i> {{ job.location }}
+                </div>
+                <div class="detail-meta-item">
+                    <i class="fa-solid fa-calendar-day"></i> Posted on {{ job.date_post|date:"F d, Y" }}
+                </div>
+                <div class="detail-meta-item">
+                    <i class="fa-solid fa-user"></i> By {{ job.posted_by.username }}
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-sidebar">
+            <div>
+                <div class="sidebar-item-label">Proposed Salary</div>
+                <div class="sidebar-item-value">${{ job.salary|floatformat:2 }} <span style="font-size: 0.85rem; font-weight: 400; color: var(--text-secondary);">/ yr</span></div>
+            </div>
+            <div>
+                <div class="sidebar-item-label">Location Type</div>
+                <div class="sidebar-item-value">{{ job.location }}</div>
+            </div>
+        </div>
+
+        <div class="detail-body">
+            <h2 class="section-title">Job Description</h2>
+            <p class="job-description">{{ job.description }}</p>
+        </div>
+
+        <div class="actions-panel">
+            {% if user.is_authenticated %}
+                {% if user == job.posted_by %}
+                    <a href="{% url 'job_update' job.pk %}" class="btn btn-secondary"><i class="fa-solid fa-pen-to-square"></i> Edit Job</a>
+                    <a href="{% url 'job_delete' job.pk %}" class="btn btn-danger"><i class="fa-solid fa-trash"></i> Delete Job</a>
+                {% else %}
+                    {% if already_applied %}
+                        <div class="applied-badge">
+                            <i class="fa-solid fa-circle-check"></i> Applied
+                        </div>
+                    {% else %}
+                        <a href="{% url 'apply_to_job' job.pk %}" class="btn"><i class="fa-solid fa-paper-plane"></i> Apply Now</a>
+                    {% endif %}
+                {% endif %}
+            {% else %}
+                <a href="{% url 'login' %}?next={{ request.path }}" class="btn"><i class="fa-solid fa-sign-in-alt"></i> Login to Apply</a>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

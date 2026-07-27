@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if object %}Edit Job: {{ object.title }}{% else %}Post a New Job{% endif %} | JobPortal
+{% endblock %}
+
+{% block content %}
+    <div class="page-header" style="max-width: 600px; margin: 0 auto 2rem auto;">
+        <div>
+            <h2 class="page-title">
+                {% if object %}Edit Job Posting{% else %}Post a New Job{% endif %}
+            </h2>
+            <p class="page-subtitle">
+                {% if object %}Update the details for your job posting.{% else %}Fill in the details to find the best candidate.{% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <form method="POST" novalidate>
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.25rem;">{{ field.help_text }}</p>
+                    {% endif %}
+                    {% for error in field.errors %}
+                        <p style="font-size: 0.8rem; color: var(--danger-color); margin-top: 0.25rem;">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <div class="actions-panel" style="margin-top: 2rem;">
+                <a href="{% if object %}{% url 'job_detail' object.pk %}{% else %}{% url 'job_list' %}{% endif %}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn">
+                    <i class="fa-solid fa-circle-check"></i> Save Posting
+                </button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

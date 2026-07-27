@@ -1,0 +1,39 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}My Applications | JobPortal{% endblock %}
+
+{% block content %}
+    <h2>My Applications</h2>
+    <p><a href="{% url 'job_list' %}">Explore More Jobs</a></p>
+
+    {% if my_applications %}
+        <table border="1" cellpadding="5">
+            <thead>
+                <tr>
+                    <th>Job Title</th>
+                    <th>Company</th>
+                    <th>Location</th>
+                    <th>Salary</th>
+                    <th>Status</th>
+                    <th>Applied Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for application in my_applications %}
+                    <tr>
+                        <td><a href="{% url 'job_detail' application.job.pk %}">{{ application.job.title }}</a></td>
+                        <td>{{ application.job.Compony_Name }}</td>
+                        <td>{{ application.job.location }}</td>
+                        <td>${{ application.job.salary }}</td>
+                        <td>Submitted</td>
+                        <td>{{ application.date_applied }}</td>
+                        <td><a href="{% url 'job_detail' application.job.pk %}">View Details</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No applications yet. <a href="{% url 'job_list' %}">Browse Jobs</a></p>
+    {% endif %}
+{% endblock %}

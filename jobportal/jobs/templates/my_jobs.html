@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block title %}My Posted Jobs | JobPortal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .jobs-table-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        backdrop-filter: blur(8px);
+        border-radius: 16px;
+        overflow: hidden;
+        margin-top: 1.5rem;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    th {
+        background-color: rgba(15, 23, 42, 0.6);
+        color: var(--text-primary);
+        font-weight: 600;
+        padding: 1.2rem 1.5rem;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+        padding: 1.2rem 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        vertical-align: middle;
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    tr:hover td {
+        background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    .table-job-title {
+        color: var(--text-primary);
+        font-weight: 600;
+        font-size: 1.05rem;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .table-job-title:hover {
+        color: var(--accent-color);
+    }
+
+    .badge {
+        background-color: rgba(99, 102, 241, 0.15);
+        color: var(--accent-color);
+        padding: 0.3rem 0.8rem;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .table-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .icon-btn {
+        background: transparent;
+        border: 1px solid var(--border-color);
+        color: var(--text-secondary);
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+    .icon-btn:hover {
+        color: var(--text-primary);
+        border-color: var(--text-secondary);
+        background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .icon-btn-danger:hover {
+        color: var(--danger-color);
+        border-color: rgba(239, 68, 68, 0.4);
+        background-color: rgba(239, 68, 68, 0.05);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 5rem 1rem;
+        color: var(--text-secondary);
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1.5rem;
+        color: var(--accent-color);
+        opacity: 0.5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <div>
+            <h2 class="page-title">My Posted Jobs</h2>
+            <p class="page-subtitle">Manage and track your active job listings</p>
+        </div>
+        <a href="{% url 'job_create' %}" class="btn"><i class="fa-solid fa-plus"></i> Post a New Job</a>
+    </div>
+
+    {% if my_jobs %}
+        <div class="jobs-table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Job Title</th>
+                        <th>Location</th>
+                        <th>Salary</th>
+                        <th>Applications</th>
+                        <th>Posted Date</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in my_jobs %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'job_detail' job.pk %}" class="table-job-title">{{ job.title }}</a>
+                            </td>
+                            <td>
+                                <i class="fa-solid fa-location-dot" style="margin-right: 0.25rem;"></i> {{ job.location }}
+                            </td>
+                            <td>
+                                ${{ job.salary|floatformat:2 }}
+                            </td>
+                            <td>
+                                <span class="badge">
+                                    {{ job.application_set.count }} applied
+                                </span>
+                            </td>
+                            <td>
+                                {{ job.date_post|date:"M d, Y" }}
+                            </td>
+                            <td>
+                                <div class="table-actions" style="justify-content: flex-end;">
+                                    <a href="{% url 'job_detail' job.pk %}" class="icon-btn" title="View details">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+                                    <a href="{% url 'job_update' job.pk %}" class="icon-btn" title="Edit posting">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </a>
+                                    <a href="{% url 'job_delete' job.pk %}" class="icon-btn icon-btn-danger" title="Delete posting">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-briefcase"></i>
+            <h3>No jobs posted yet</h3>
+            <p>Get started by creating your first job listing.</p>
+            <a href="{% url 'job_create' %}" class="btn" style="margin-top: 1.5rem;"><i class="fa-solid fa-plus"></i> Post Your First Job</a>
+        </div>
+    {% endif %}
+{% endblock %}

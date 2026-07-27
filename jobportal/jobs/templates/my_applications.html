@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}My Applications | JobPortal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .jobs-table-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        backdrop-filter: blur(8px);
+        border-radius: 16px;
+        overflow: hidden;
+        margin-top: 1.5rem;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    th {
+        background-color: rgba(15, 23, 42, 0.6);
+        color: var(--text-primary);
+        font-weight: 600;
+        padding: 1.2rem 1.5rem;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+        padding: 1.2rem 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        vertical-align: middle;
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    tr:hover td {
+        background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    .table-job-title {
+        color: var(--text-primary);
+        font-weight: 600;
+        font-size: 1.05rem;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .table-job-title:hover {
+        color: var(--accent-color);
+    }
+
+    .badge {
+        background-color: rgba(16, 185, 129, 0.15);
+        color: var(--success-color);
+        padding: 0.3rem 0.8rem;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 5rem 1rem;
+        color: var(--text-secondary);
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1.5rem;
+        color: var(--accent-color);
+        opacity: 0.5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <div>
+            <h2 class="page-title">My Applications</h2>
+            <p class="page-subtitle">Track the status of the roles you have applied to</p>
+        </div>
+        <a href="{% url 'job_list' %}" class="btn btn-secondary"><i class="fa-solid fa-search"></i> Explore More Jobs</a>
+    </div>
+
+    {% if my_applications %}
+        <div class="jobs-table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Job Title</th>
+                        <th>Company</th>
+                        <th>Location</th>
+                        <th>Salary</th>
+                        <th>Status</th>
+                        <th>Applied Date</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for application in my_applications %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'job_detail' application.job.pk %}" class="table-job-title">{{ application.job.title }}</a>
+                            </td>
+                            <td>
+                                {{ application.job.Compony_Name }}
+                            </td>
+                            <td>
+                                <i class="fa-solid fa-location-dot" style="margin-right: 0.25rem;"></i> {{ application.job.location }}
+                            </td>
+                            <td>
+                                ${{ application.job.salary|floatformat:2 }}
+                            </td>
+                            <td>
+                                <span class="badge">
+                                    <i class="fa-solid fa-circle-check" style="margin-right: 0.25rem;"></i> Submitted
+                                </span>
+                            </td>
+                            <td>
+                                {{ application.date_applied|date:"M d, Y" }}
+                            </td>
+                            <td style="text-align: right;">
+                                <a href="{% url 'job_detail' application.job.pk %}" class="btn btn-secondary btn-sm" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">
+                                    View Details
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-file-invoice"></i>
+            <h3>No applications yet</h3>
+            <p>You haven't applied to any jobs yet. Start browsing jobs to find your next opportunity.</p>
+            <a href="{% url 'job_list' %}" class="btn" style="margin-top: 1.5rem;"><i class="fa-solid fa-search"></i> Browse Jobs</a>
+        </div>
+    {% endif %}
+{% endblock %}

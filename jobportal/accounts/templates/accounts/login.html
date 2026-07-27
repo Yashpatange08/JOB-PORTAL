@@ -1,0 +1,43 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}Login | JobPortal{% endblock %}
+
+{% block content %}
+    <h2>Welcome Back</h2>
+
+    {% if form.non_field_errors %}
+        <div style="color: red;">
+            {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="POST" novalidate>
+        {% csrf_token %}
+        <table>
+            <tr>
+                <td><label for="id_username">Username:</label></td>
+                <td>
+                    <input type="text" name="username" autofocus required id="id_username">
+                    {% for error in form.username.errors %}
+                        <span style="color: red;">{{ error }}</span>
+                    {% endfor %}
+                </td>
+            </tr>
+            <tr>
+                <td><label for="id_password">Password:</label></td>
+                <td>
+                    <input type="password" name="password" required id="id_password">
+                    {% for error in form.password.errors %}
+                        <span style="color: red;">{{ error }}</span>
+                    {% endfor %}
+                </td>
+            </tr>
+        </table>
+        <br>
+        <button type="submit">Log In</button>
+    </form>
+
+    <p>Don't have an account yet? <a href="{% url 'signup' %}">Sign Up</a></p>
+{% endblock %}
